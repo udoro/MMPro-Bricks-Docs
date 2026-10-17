@@ -441,7 +441,7 @@ open while styling. Builder-only; you cannot check it.
 
 ***
 
-## 8. Tabbed Navigation (v1.3.1)
+## 8. Tabbed Navigation (v1.3.2)
 
 Separate template (type `section`). Insert in a mega menu's Content with a Template element,
 "Render without wrapper" on, or copy it in.
@@ -470,6 +470,7 @@ code   "Tabbed navigation code"     CSS + JS
 | `data-bleed` | | `true` | Active tab background runs into content. |
 | `data-back-text` | `auto` | `auto` or text | Mobile back button text, with `data-slide-in`. |
 | `data-tabbed-hero` | | `true` | Hero layout, content 70% width. |
+| `data-match-dropdown-width` | | `false` | With `data-tabbed-hero` in a mega menu: the menu item keeps its own width. Default: as wide as the tab list. |
 | `data-content-reveal` | | `wipe`, `fade-in` | Desktop reveal. Empty = none. |
 | `element-outline` | `true` | `true` | Builder only: dashed outlines on tab buttons and content. No effect on the front end. |
 
@@ -477,6 +478,8 @@ code   "Tabbed navigation code"     CSS + JS
 `CLOSE_TAB_ON_MOUSEOUT: false`, `TOGGLE_ON_CLICK: false` (false = hover), `REINIT_ON_URL_CHANGE:
 true`, `PREWARM_TIMEOUT_MS: 1500`. `tabbedHeroConfig` overrides `OPEN_FIRST_TAB: false`,
 `CLOSE_TAB_ON_MOUSEOUT: true`. Breakpoint: also `1201px`/`1200px` in its CSS.
+
+After a script loads new content into a tab, call `window.dwcTabbedNav.recalculateHeights()`.
 
 Variables (first `:root` in its CSS): `--tab-content-bg`, `--tab-content-height` (450px),
 `--tab-content-width` (100%, hero 70%), `--tab-container-bg`, `--tab-list-wrapper-bg` (white),
