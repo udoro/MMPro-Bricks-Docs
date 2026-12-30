@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MMPro AI Abilities
  * Description:       Lets AI agents read and edit Mega Menu Pro headers in Bricks through the WordPress Abilities API and MCP.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Update URI:        https://github.com/udoro/MMPro-Bricks-Docs
  * Requires at least: 6.9
  * Requires PHP:      7.4
@@ -28,16 +28,17 @@ defined( 'ABSPATH' ) || exit;
  * repair-code-blocks keep both, for users Bricks itself allows to execute code.
  *
  * update-header moves a header to a newer version in place: it replaces only the product code
- * blocks, and only when they still hold a release's own code (RELEASES).
+ * blocks, and only when they still hold a release's own code (release_checksums).
  */
 final class MMPro_AI_Abilities {
 
-	const VERSION          = '0.6.0';
+	const VERSION          = '0.6.1';
 
 	/** Updates: the "Update URI" header sends WordPress's update check for this plugin here. */
 	const SLUG             = 'mmpro-ai-abilities';
 	const REPO_URL         = 'https://github.com/udoro/MMPro-Bricks-Docs';
 	const UPDATE_JSON      = 'https://raw.githubusercontent.com/udoro/MMPro-Bricks-Docs/main/ai-connector/mmpro-ai-abilities/update.json';
+	const CHECKSUMS_JSON   = 'https://raw.githubusercontent.com/udoro/MMPro-Bricks-Docs/main/ai-connector/mmpro-ai-abilities/release-checksums.json';
 	const PACKAGE_PREFIX   = 'https://raw.githubusercontent.com/udoro/MMPro-Bricks-Docs/';
 	const UPDATE_TRANSIENT = 'mmpro_ai_abilities_update';
 	const CATEGORY         = 'mmpro';
@@ -63,7 +64,10 @@ final class MMPro_AI_Abilities {
 		'sidebarCodes'  => '/sidebar\s*codes/i',
 	];
 
-	/** md5 of each release's product code, [ CSS, JavaScript ], at the release's own breakpoint. Add every new release here. */
+	/**
+	 * md5 of each release's product code, [ CSS, JavaScript ], at the release's own breakpoint. Releases newer
+	 * than this plugin come from CHECKSUMS_JSON (made by tools/release-checksums.mjs in the docs repo).
+	 */
 	const RELEASES = [
 		'full' => [
 			'1.4.6' => [
@@ -86,6 +90,11 @@ final class MMPro_AI_Abilities {
 				'megaMenuCodes' => [ '772387a984f1c19ec2e55feaac49bf3a', '9328a473e1333dd185303ba0ad2419dc' ],
 				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
 			],
+			'1.4.10' => [
+				'mediaQuery'    => [ 'd3d9b021dcca82045520e2b3bb2a0a2c', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '24eb4824c510f45618e680e461c972be', 'd6028d5545b9b0b0a1f84ea2bcc3d22e' ],
+				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
+			],
 		],
 		'lite' => [
 			'1.4.6' => [
@@ -103,6 +112,10 @@ final class MMPro_AI_Abilities {
 			'1.4.9' => [
 				'mediaQuery'    => [ '3401105effcb359e15aa03997334991e', 'd41d8cd98f00b204e9800998ecf8427e' ],
 				'megaMenuCodes' => [ '554903a79e8bf3e4969ec911918cdacf', '9af7a827094025edede639b8ae8d0881' ],
+			],
+			'1.4.10' => [
+				'mediaQuery'    => [ '3f4d49d9f8e26409c248e63310f3247e', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '60778f2bd25c8ff5edc962913ff43b54', '043061c19764630b80d32cf4dfeb23fe' ],
 			],
 		],
 	];
@@ -1639,6 +1652,42 @@ final class MMPro_AI_Abilities {
 	}
 
 	/**
+	 * The checksums of a release's own code: built in, or from the plugin's repo for a release newer than
+	 * this plugin. A fetched entry counts only when it has the same blocks as the built-in ones and two md5s
+	 * for each, so a wrong or half-loaded list can't make changed code pass as original.
+	 *
+	 * @return array|WP_Error
+	 */
+	private static function release_checksums( $variant, $version ) {
+		$built_in = self::RELEASES[ $variant ];
+		if ( isset( $built_in[ $version ] ) ) {
+			return $built_in[ $version ];
+		}
+
+		$response = wp_remote_get( self::CHECKSUMS_JSON, [ 'timeout' => 10 ] );
+		$list     = 200 === (int) wp_remote_retrieve_response_code( $response )
+			? json_decode( (string) wp_remote_retrieve_body( $response ), true )
+			: null;
+		if ( ! is_array( $list ) ) {
+			return self::error( 'list_unavailable', "Nothing was updated. The original code of version {$version} is on a list on GitHub (raw.githubusercontent.com), and this site couldn't load it. Try again later, or use the MMPro Updater." );
+		}
+
+		$entry  = is_array( $list[ $variant ] ?? null ) ? ( $list[ $variant ][ $version ] ?? null ) : null;
+		$names  = array_keys( end( $built_in ) );
+		$is_md5 = static function ( $value ) {
+			return is_string( $value ) && preg_match( '/^[a-f0-9]{32}$/D', $value );
+		};
+		$valid  = is_array( $entry ) && ! array_diff( $names, array_keys( $entry ) ) && ! array_diff( array_keys( $entry ), $names );
+		foreach ( $valid ? $entry : [] as $pair ) {
+			$valid = $valid && is_array( $pair ) && $is_md5( $pair[0] ?? null ) && $is_md5( $pair[1] ?? null );
+		}
+		if ( ! $valid ) {
+			return self::error( 'unknown_version', "The original code of version {$version} isn't known, so there's no way to tell whether this header's code was changed. Check for a newer version of this plugin, or use the MMPro Updater." );
+		}
+		return $entry;
+	}
+
+	/**
 	 * Moves the header to the file's version in place. The product code blocks must still hold their
 	 * release's own code, so nothing the site changed is overwritten; everything else is left alone.
 	 */
@@ -1677,15 +1726,16 @@ final class MMPro_AI_Abilities {
 		if ( version_compare( $to, $from, '<' ) ) {
 			return self::error( 'older_file', "This header is version {$from} and the file is {$to}. Only updates to a newer version are made." );
 		}
-		if ( ! isset( self::RELEASES[ $variant ][ $from ] ) ) {
-			return self::error( 'unknown_version', "This plugin doesn't know the original code of version {$from}, so it can't tell whether this header's code was changed. Update the plugin, or use the MMPro Updater." );
+		$checksums = self::release_checksums( $variant, $from );
+		if ( is_wp_error( $checksums ) ) {
+			return $checksums;
 		}
 
 		$min_width = self::min_width( $elements, $idx, $map );
 		$blocks    = [];
 		$problems  = [];
 		$warnings  = [];
-		foreach ( self::RELEASES[ $variant ][ $from ] as $name => $release ) {
+		foreach ( $checksums as $name => $release ) {
 			$new_id = self::find_code_block( $source, self::PRODUCT_BLOCKS[ $name ] );
 			if ( null === $new_id ) {
 				$problems[] = "{$name}: not in the file";
