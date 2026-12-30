@@ -82,6 +82,8 @@ To update the skills later, paste the same message again.
 
 Download the new template file from your Gumroad dashboard first, the same kind you use now: Full or Lite. Your menu, styles and options stay as they are.
 
+This needs MMPro AI Abilities 0.6.0 or later and the current skills files. If you set up the AI Connector before December 30, 2026, update the plugin, then paste the message from [step 3](#step-3-add-the-skills-files) again.
+
 **For the best results**
 
 * Attach a screenshot of a menu you like.
