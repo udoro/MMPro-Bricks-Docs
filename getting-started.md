@@ -21,8 +21,13 @@ icon: desktop-arrow-down
 Mega Menu Pro runs from code blocks inside the template. Bricks only runs them when code execution is on.
 
 1. Go to **Bricks > Settings > Custom code**.
-2. Turn on **Code execution**.
-3. If Bricks shows a code signature warning on the imported code blocks, sign them. You can sign all of them at once with **Regenerate code signatures** on the same settings page.
+2. Turn on **Code execution** and save.
+3. Open your header with **Edit with Bricks**.
+4. In the Structure panel, click each Mega Menu Pro code block and turn on **Execute code**. Full has four: **MENU Styles / Options**, **MEDIA QUERY**, **MEGA MENU Codes** and **SIDEBAR Codes**. Lite has three: **MENU Styles / Options**, **MENU Media Query** and **MEGA MENU Codes**.
+5. Click **Save**.
+6. If Bricks shows a code signature warning on the imported code blocks, sign them. You can sign all of them at once with **Regenerate code signatures** in **Bricks > Settings > Custom code**.
+
+If the code shows as plain text on your page, **Execute code** is still off in one or more code blocks.
 
 ***
 
