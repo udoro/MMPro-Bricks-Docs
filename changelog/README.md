@@ -8,11 +8,12 @@ icon: arrows-retweet
 
 ## Version 1.4.10 - December 30, 2026
 
-_Update from 1.4.9: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand, import the template on a test site, then copy and replace the code in your header's **MEGA MENU Codes** code block._
+_Update from 1.4.9: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand, import the template on a test site, then copy and replace the code in your header's **MEGA MENU Codes** and **MEDIA QUERY** code blocks (**MENU Media Query** in Lite)._
 
 ### Fixed
 
 * **Multilevel dropdowns stay on the screen.** A dropdown inside another dropdown now opens to the other side when it doesn't fit, so it no longer runs off the edge and makes the page scroll sideways. This also works in right-to-left layouts. (Full and Lite)
+* **Smooth mobile submenus.** When the mobile menu slides in from the top at the header's width, its height now animates as you open and close a submenu. It used to jump. (Full and Lite)
 
 ***
 
