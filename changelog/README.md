@@ -8,7 +8,7 @@ icon: arrows-retweet
 
 ## Version 1.4.9 - December 30, 2026
 
-_Update from 1.4.8: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand in Full, import the template on a test site and copy the code from its **MEGA MENU Codes** and **MEDIA QUERY** code blocks into your header. In Lite, just replace the CSS in the **MENU Media Query** code block._
+_Update from 1.4.8: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand, import the template on a test site, then copy and replace the code in your header's **MEGA MENU Codes** and **MEDIA QUERY** code blocks (**MENU Media Query** in Lite)._
 
 ### Fixed
 
