@@ -6,6 +6,17 @@ icon: arrows-retweet
 
 > To update Mega Menu Pro, use the MMPro Updater. See [Updating](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating).
 
+## Version 1.4.9 - December 30, 2026
+
+_Update from 1.4.8: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand in Full, import the template on a test site and copy the code from its **MEGA MENU Codes** and **MEDIA QUERY** code blocks into your header. In Lite, just replace the CSS in the **MENU Media Query** code block._
+
+### Fixed
+
+* **Adaptive Height with Tabbed Navigation.** The menu background now follows the tabs as they change height, so tab content no longer runs out below it. This also fixes tabs in Stripe style. (Full)
+* **Mobile back button.** A mega menu no longer covers the back button when its content is set to **Align self: Center** in Bricks, and a long menu scrolls to the end. (Full and Lite)
+
+***
+
 ## Version 1.4.8 - October 17, 2026
 
 _Update from 1.4.7: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating), or just replace the JavaScript in the **MEGA MENU Codes** code block._
