@@ -6,6 +6,16 @@ icon: arrows-retweet
 
 > To update Mega Menu Pro, use the MMPro Updater. See [Updating](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating).
 
+## Version 1.4.10 - December 30, 2026
+
+_Update from 1.4.9: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand, import the template on a test site, then copy and replace the code in your header's **MEGA MENU Codes** code block._
+
+### Fixed
+
+* **Multilevel dropdowns stay on the screen.** A dropdown inside another dropdown now opens to the other side when it doesn't fit, so it no longer runs off the edge and makes the page scroll sideways. This also works in right-to-left layouts. (Full and Lite)
+
+***
+
 ## Version 1.4.9 - December 30, 2026
 
 _Update from 1.4.8: use the [MMPro Updater](https://design-with-cracka.gitbook.io/bricksmegamenupro/updating). To update by hand, import the template on a test site, then copy and replace the code in your header's **MEGA MENU Codes** and **MEDIA QUERY** code blocks (**MENU Media Query** in Lite)._

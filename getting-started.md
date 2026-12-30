@@ -34,7 +34,7 @@ If the code shows as plain text on your page, **Execute code** is still off in o
 ## What's inside the template
 
 ```
-Header Pro | v1.4.9                (Header Pro element: header attributes)
+Header Pro | v1.4.10               (Header Pro element: header attributes)
 └── Container
     ├── Logowrap (link)            (your logo)
     └── Menu wrap
