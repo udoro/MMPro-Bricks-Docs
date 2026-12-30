@@ -27,7 +27,7 @@ Come back here once your agent is connected to your site.
 
 ### Step 2: Install MMPro AI Abilities
 
-1. [Download MMPro AI Abilities](https://github.com/udoro/MMPro-Bricks-Docs/raw/main/ai-connector/mmpro-ai-abilities/releases/mmpro-ai-abilities-v0.5.0.zip).
+1. [Download MMPro AI Abilities](https://github.com/udoro/MMPro-Bricks-Docs/raw/main/ai-connector/mmpro-ai-abilities/releases/mmpro-ai-abilities-v0.6.0.zip).
 2. In WordPress, go to **Plugins > Add New Plugin > Upload Plugin**.
 3. Choose the zip file you downloaded and click **Install Now**.
 4. Click **Activate**.
@@ -75,6 +75,12 @@ To update the skills later, paste the same message again.
 > *"Add a Services mega menu with three columns: an icon, a title and a short description in each."*
 
 > *"Add a Contact link at the end and make it a button."*
+
+**Update to a new version**
+
+> *"Update my header to the new version of Mega Menu Pro. The template file is in this folder."*
+
+Download the new template file from your Gumroad dashboard first, the same kind you use now: Full or Lite. Your menu, styles and options stay as they are.
 
 **For the best results**
 
