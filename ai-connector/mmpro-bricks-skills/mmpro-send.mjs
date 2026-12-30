@@ -3,6 +3,7 @@
 //
 //   node mmpro-send.mjs import "<template.json>" [--title "..."] [--logo <attachmentId>] [--dry-run] [--server <name>]
 //   node mmpro-send.mjs repair <postId> "<template.json>" [--dry-run] [--server <name>]
+//   node mmpro-send.mjs update <postId> "<new template.json>" [--digest <digest>] [--dry-run] [--server <name>]
 //
 // Connection: MMPRO_SITE_URL + MMPRO_USER + MMPRO_APP_PASSWORD when set; otherwise the agent's MCP
 // settings (.mcp.json, ~/.claude.json, .cursor/mcp.json). The password is sent only to that site's
@@ -14,7 +15,8 @@ import { join, dirname, resolve } from 'node:path';
 
 const USAGE = `usage:
   node mmpro-send.mjs import "<template.json>" [--title "..."] [--logo <attachmentId>] [--dry-run] [--server <name>]
-  node mmpro-send.mjs repair <postId> "<template.json>" [--dry-run] [--server <name>]`;
+  node mmpro-send.mjs repair <postId> "<template.json>" [--dry-run] [--server <name>]
+  node mmpro-send.mjs update <postId> "<new template.json>" [--digest <digest>] [--dry-run] [--server <name>]`;
 
 function fail(message, code = 1) {
   console.error(message);
@@ -131,6 +133,11 @@ if (command === 'import' && rest.length === 1) {
   file = rest[1];
   ability = 'mmpro/repair-code-blocks';
   parameters = { postId: Number(rest[0]) };
+} else if (command === 'update' && rest.length === 2 && /^\d+$/.test(rest[0])) {
+  file = rest[1];
+  ability = 'mmpro/update-header';
+  parameters = { postId: Number(rest[0]) };
+  if (flags.digest) parameters.expectedDigest = flags.digest;
 } else {
   fail(USAGE, command ? 1 : 0);
 }

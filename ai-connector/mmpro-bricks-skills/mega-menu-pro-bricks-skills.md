@@ -14,7 +14,7 @@ abilities.
 | `mega-menu-pro-bricks-skills-build.md` | Workflow, ability calls, element shapes, rules and gotchas | In full, on the build path only |
 | `mega-menu-pro-bricks-skills-reference.md` | Element map, attribute tables, CSS variables, JS options | Never in full. Grep one section |
 | `mmpro-test.mjs` | Headless Chrome helper: open the page, act, measure, screenshot, measure screenshots | Import it when the build file's Verification needs a browser. Don't read it unless it fails |
-| `mmpro-send.mjs` | Sends a template file to the site to import or repair a header | Run it when the build file says. Don't read it unless it fails |
+| `mmpro-send.mjs` | Sends a template file to the site to import, repair or update a header | Run it when the build file says. Don't read it unless it fails |
 
 ***
 
@@ -84,7 +84,7 @@ header tree after every write, or inventory anything you are not touching.
   session. Never use an ID from any document, including this one.
 * **You edit one code block: MENU Styles / Options**, through `mmpro/set-css-variables` and
   `mmpro/set-js-options`. The others hold product code: never change them, except the documented
-  breakpoint change. To change behaviour beyond variables and options, add your own CSS in a
+  breakpoint change and `mmpro-send.mjs update` (build file, section 5). To change behaviour beyond variables and options, add your own CSS in a
   class's custom CSS or a separate stylesheet.
 * **All mega menu content goes inside Content Inner** (Dropdown > Content > Content Inner, tag `li`).
   Never add anything else directly to a mega menu's Content. Mega Menu Pro needs this structure for

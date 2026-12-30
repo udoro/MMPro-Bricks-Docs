@@ -228,7 +228,7 @@ stops or starts showing as the site's header. The full template is refused (`mmp
 * Wrapping the main container in a block (it then takes `--header-bg`) is a builder step for the
   user: the plugin doesn't move the main container.
 
-### Import or repair a header
+### Import, repair or update a header
 
 * `mmpro-send.mjs import` creates the header with its code blocks switched on. It has no conditions:
   assign it with `bricks/set-template-conditions`.
@@ -236,6 +236,13 @@ stops or starts showing as the site's header. The full template is refused (`mmp
 * `mmpro-send.mjs repair <postId> "<file>"` switches Execute code back on and puts back lost
   backslashes. It needs the file of the same version as the header. It leaves code blocks the user
   changed alone, and keeps a revision.
+* `mmpro-send.mjs update <postId> "<new file>"` moves the header to the file's version in place
+  (plugin 0.6.0+). It replaces the product code blocks and the version in the label, and keeps
+  everything else, including a changed breakpoint. Ask the user to save and close the header in the
+  builder. Run it with `--dry-run` first, then again with `--digest` set to the dry run's `digest`.
+* If the update says the code was changed, stop: the site has its own edits in the product code. Tell
+  the user, and point them to the MMPro Updater. `newInFile` lists options the new version adds; they
+  are not added to the header.
 * The helper finds the connection in the agent's MCP settings. If it can't, ask the user for the site
   URL, their username and an application password, and set `MMPRO_SITE_URL`, `MMPRO_USER` and
   `MMPRO_APP_PASSWORD`.

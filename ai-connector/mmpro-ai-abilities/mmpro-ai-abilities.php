@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MMPro AI Abilities
  * Description:       Lets AI agents read and edit Mega Menu Pro headers in Bricks through the WordPress Abilities API and MCP.
- * Version:           0.5.0
+ * Version:           0.6.0
  * Update URI:        https://github.com/udoro/MMPro-Bricks-Docs
  * Requires at least: 6.9
  * Requires PHP:      7.4
@@ -26,10 +26,13 @@ defined( 'ABSPATH' ) || exit;
  * Bricks' imports (Templates > Import and the transfer package) switch off Execute code on every
  * code block, and the transfer package also loses backslashes. import-header and
  * repair-code-blocks keep both, for users Bricks itself allows to execute code.
+ *
+ * update-header moves a header to a newer version in place: it replaces only the product code
+ * blocks, and only when they still hold a release's own code (RELEASES).
  */
 final class MMPro_AI_Abilities {
 
-	const VERSION          = '0.5.0';
+	const VERSION          = '0.6.0';
 
 	/** Updates: the "Update URI" header sends WordPress's update check for this plugin here. */
 	const SLUG             = 'mmpro-ai-abilities';
@@ -52,6 +55,58 @@ final class MMPro_AI_Abilities {
 
 	/** Rules in MENU Styles / Options that hold variables an agent may set. */
 	const CSS_RULES = [ ':root', 'html.dwc-mobile', '.brx-sticky.scrolling' ];
+
+	/** The code blocks that hold product code, by label. SIDEBAR Codes is optional, and Full only. */
+	const PRODUCT_BLOCKS = [
+		'mediaQuery'    => '/media\s*query/i',
+		'megaMenuCodes' => '/mega\s*menu\s*codes/i',
+		'sidebarCodes'  => '/sidebar\s*codes/i',
+	];
+
+	/** md5 of each release's product code, [ CSS, JavaScript ], at the release's own breakpoint. Add every new release here. */
+	const RELEASES = [
+		'full' => [
+			'1.4.6' => [
+				'mediaQuery'    => [ 'a6d79edbe46b462ad9ce5cf21270cdb0', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '7a76f8715f335800d9dabc67d8b007ea', 'a1ab1f7944d53c37f29f6ad823ad6105' ],
+				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
+			],
+			'1.4.7' => [
+				'mediaQuery'    => [ 'ca53a588885453af98d175dab630486a', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '7c00e67b38c333b81a797a6c186c77bf', '7112154f74b6bebb14ae1248b54fb3e1' ],
+				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
+			],
+			'1.4.8' => [
+				'mediaQuery'    => [ 'ca53a588885453af98d175dab630486a', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '7c00e67b38c333b81a797a6c186c77bf', '3d2ff7ba810c5f192c6c093b121a4f53' ],
+				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
+			],
+			'1.4.9' => [
+				'mediaQuery'    => [ '2388da4fb33406367068a5ecd323f28e', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '772387a984f1c19ec2e55feaac49bf3a', '9328a473e1333dd185303ba0ad2419dc' ],
+				'sidebarCodes'  => [ '0f94f78d7fae8d3fe3b7cfd9a1b5792a', 'd0c6ca63338c4880a206bd78674d6073' ],
+			],
+		],
+		'lite' => [
+			'1.4.6' => [
+				'mediaQuery'    => [ '7cea085f1dfb0c42374557a201d96a26', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '4343b5bc10b6bb328232dd5b8afc7f00', '8e4ed6c90a74e1a2947e51bc81bfde65' ],
+			],
+			'1.4.7' => [
+				'mediaQuery'    => [ '7a4902af136b6210742ecfb9f3436e04', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '554903a79e8bf3e4969ec911918cdacf', '9031ff556d0c6d0d9df74580eaa69fab' ],
+			],
+			'1.4.8' => [
+				'mediaQuery'    => [ '7a4902af136b6210742ecfb9f3436e04', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '554903a79e8bf3e4969ec911918cdacf', '9d2e3e1d2c981eb3528ae4c9a8fde2ff' ],
+			],
+			'1.4.9' => [
+				'mediaQuery'    => [ '3401105effcb359e15aa03997334991e', 'd41d8cd98f00b204e9800998ecf8427e' ],
+				'megaMenuCodes' => [ '554903a79e8bf3e4969ec911918cdacf', '9af7a827094025edede639b8ae8d0881' ],
+			],
+		],
+	];
+	const RELEASE_BREAKPOINT = 1201;
 
 	/** Config objects in MENU Styles / Options JS. */
 	const JS_OBJECTS = [ 'MegaMenuCONFIG', 'CenteredLogoCONFIG' ];
@@ -417,6 +472,22 @@ final class MMPro_AI_Abilities {
 			],
 			[ 'postId', 'template' ],
 			'repair_code_blocks',
+			'can_write',
+			[ false, false, true ]
+		);
+
+		self::register(
+			'update-header',
+			'Update a header to a new version',
+			'Move a Mega Menu Pro header to the newer version in a template file, in place. Only the product code blocks (MEDIA QUERY, MEGA MENU Codes, SIDEBAR Codes) and the version in the Header Pro label change. The menu, attributes, classes, conditions and MENU Styles / Options stay as they are, and a changed breakpoint is carried over. Refused when the product code was edited on this site. Options that are new in the file are listed, not added. Do a dryRun first, then pass its digest as expectedDigest. A revision is saved first. Needs Bricks code execution for this user. The file is too large for a tool call: send it with mmpro-send.mjs.',
+			[
+				'postId'         => $post_id,
+				'template'       => $template,
+				'dryRun'         => $dry_run,
+				'expectedDigest' => $digest,
+			],
+			[ 'postId', 'template' ],
+			'update_header',
 			'can_write',
 			[ false, false, true ]
 		);
@@ -1228,31 +1299,12 @@ final class MMPro_AI_Abilities {
 			}
 		}
 
-		// One pass per @media prelude, so a new value can never be replaced a second time.
-		$map_px  = [
-			$old_desktop . 'px'       => $new_desktop . 'px',
-			( $old_desktop - 1 ) . 'px' => ( $new_desktop - 1 ) . 'px',
-		];
-		$pattern = '/(?<![\d.])(' . $old_desktop . 'px|' . ( $old_desktop - 1 ) . 'px)/';
-		$counts  = [];
+		$counts = [];
 		foreach ( $blocks as $name => $block_id ) {
 			$bk    = $idx[ $block_id ];
 			$css   = (string) ( $elements[ $bk ]['settings']['cssCode'] ?? '' );
 			$count = 0;
-			$css   = preg_replace_callback(
-				'/@media[^{]*\{/',
-				function ( $prelude ) use ( $pattern, $map_px, &$count ) {
-					return preg_replace_callback(
-						$pattern,
-						function ( $m ) use ( $map_px, &$count ) {
-							$count++;
-							return $map_px[ $m[1] ];
-						},
-						$prelude[0]
-					);
-				},
-				$css
-			);
+			$css   = self::move_breakpoint( $css, $old_desktop, $new_desktop, $count );
 			$counts[ $name ]                        = $count;
 			$elements[ $bk ]['settings']['cssCode'] = $css;
 		}
@@ -1281,8 +1333,31 @@ final class MMPro_AI_Abilities {
 		);
 	}
 
+	/** Replaces the breakpoint widths in every @media rule, in one pass, so a new value is never replaced again. */
+	private static function move_breakpoint( $css, $from, $to, &$count = 0 ) {
+		$map_px  = [
+			$from . 'px'         => $to . 'px',
+			( $from - 1 ) . 'px' => ( $to - 1 ) . 'px',
+		];
+		$pattern = '/(?<![\d.])(' . $from . 'px|' . ( $from - 1 ) . 'px)/';
+		return preg_replace_callback(
+			'/@media[^{]*\{/',
+			function ( $prelude ) use ( $pattern, $map_px, &$count ) {
+				return preg_replace_callback(
+					$pattern,
+					function ( $m ) use ( $map_px, &$count ) {
+						$count++;
+						return $map_px[ $m[1] ];
+					},
+					$prelude[0]
+				);
+			},
+			$css
+		);
+	}
+
 	/* ---------------------------------------------------------------------------------------- */
-	/* Import and repair                                                                        */
+	/* Import, repair and update                                                                */
 	/* ---------------------------------------------------------------------------------------- */
 
 	/**
@@ -1564,6 +1639,155 @@ final class MMPro_AI_Abilities {
 	}
 
 	/**
+	 * Moves the header to the file's version in place. The product code blocks must still hold their
+	 * release's own code, so nothing the site changed is overwritten; everything else is left alone.
+	 */
+	public static function update_header( $input ) {
+		$code = self::code_permission();
+		if ( is_wp_error( $code ) ) {
+			return $code;
+		}
+		$loaded = self::load_for_write( $input );
+		if ( is_wp_error( $loaded ) ) {
+			return $loaded;
+		}
+		list( $post_id, $elements, $idx, $map ) = $loaded;
+		$source = self::check_template( $input['template'] ?? null );
+		if ( is_wp_error( $source ) ) {
+			return $source;
+		}
+
+		$before     = $elements;
+		$source_map = self::map( $source );
+		$root       = $idx[ $map['headerPro'] ];
+		$label      = (string) ( $elements[ $root ]['label'] ?? '' );
+		$file_label = (string) ( $source[ self::index( $source )[ $source_map['headerPro'] ] ]['label'] ?? '' );
+		$from       = self::label_version( $label );
+		$to         = self::label_version( $file_label );
+		$variant    = self::label_variant( $label );
+		if ( ! $from || ! $to ) {
+			return self::error( 'no_version', "No version in the Header Pro label: this header is \"{$label}\", the file is \"{$file_label}\"." );
+		}
+		if ( self::label_variant( $file_label ) !== $variant ) {
+			return self::error( 'variant_mismatch', "This header is \"{$label}\" but the file is \"{$file_label}\". Use the {$variant} template file." );
+		}
+		if ( version_compare( $to, $from, '=' ) ) {
+			return self::error( 'nothing_to_do', "This header is already version {$from}." );
+		}
+		if ( version_compare( $to, $from, '<' ) ) {
+			return self::error( 'older_file', "This header is version {$from} and the file is {$to}. Only updates to a newer version are made." );
+		}
+		if ( ! isset( self::RELEASES[ $variant ][ $from ] ) ) {
+			return self::error( 'unknown_version', "This plugin doesn't know the original code of version {$from}, so it can't tell whether this header's code was changed. Update the plugin, or use the MMPro Updater." );
+		}
+
+		$min_width = self::min_width( $elements, $idx, $map );
+		$blocks    = [];
+		$problems  = [];
+		$warnings  = [];
+		foreach ( self::RELEASES[ $variant ][ $from ] as $name => $release ) {
+			$new_id = self::find_code_block( $source, self::PRODUCT_BLOCKS[ $name ] );
+			if ( null === $new_id ) {
+				$problems[] = "{$name}: not in the file";
+				continue;
+			}
+			$new = $source[ self::index( $source )[ $new_id ] ]['settings'] ?? [];
+
+			// Match on the code as well as the label: the site can have its own block with a similar label.
+			$labelled = 0;
+			$k        = null;
+			$width    = self::RELEASE_BREAKPOINT;
+			foreach ( $elements as $i => $element ) {
+				if ( 'code' !== ( $element['name'] ?? '' ) || ! preg_match( self::PRODUCT_BLOCKS[ $name ], (string) ( $element['label'] ?? '' ) ) ) {
+					continue;
+				}
+				$labelled++;
+				$css = (string) ( $element['settings']['cssCode'] ?? '' );
+				if ( null !== $k || md5( (string) ( $element['settings']['javascriptCode'] ?? '' ) ) !== $release[1] ) {
+					continue;
+				}
+				if ( md5( $css ) === $release[0] ) {
+					$k = $i;
+				} elseif ( $min_width && md5( self::move_breakpoint( $css, $min_width, self::RELEASE_BREAKPOINT ) ) === $release[0] ) {
+					$k     = $i;
+					$width = $min_width;
+				}
+			}
+			if ( null === $k ) {
+				if ( ! $labelled && 'sidebarCodes' === $name ) {
+					$blocks[] = [
+						'block'  => $name,
+						'status' => 'not in this header, left out',
+					];
+				} else {
+					$problems[] = $labelled ? "{$name}: not the original {$from} code" : "{$name}: not found by its label";
+				}
+				continue;
+			}
+
+			$settings = $elements[ $k ]['settings'];
+			$css      = (string) ( $new['cssCode'] ?? '' );
+			if ( self::RELEASE_BREAKPOINT !== $width ) {
+				$css = self::move_breakpoint( $css, self::RELEASE_BREAKPOINT, $width );
+			}
+			$changed = [];
+			foreach ( [ 'cssCode' => $css, 'javascriptCode' => (string) ( $new['javascriptCode'] ?? '' ) ] as $field => $value ) {
+				if ( (string) ( $settings[ $field ] ?? '' ) !== $value ) {
+					$settings[ $field ] = $value;
+					$changed[]          = $field;
+				}
+			}
+			$elements[ $k ]['settings'] = $settings;
+			if ( empty( $settings['executeCode'] ) ) {
+				$warnings[] = "{$name}: Execute code is off, so this block does not run. Fix it with mmpro/repair-code-blocks after the update.";
+			}
+			$blocks[] = [
+				'block'      => $name,
+				'id'         => (string) $elements[ $k ]['id'],
+				'status'     => $changed ? 'updated' : 'same in both versions',
+				'fields'     => $changed,
+				'breakpoint' => $width,
+			];
+		}
+		if ( $problems ) {
+			return self::error( 'code_changed', 'Nothing was updated. ' . implode( '; ', $problems ) . ". If code blocks only lost their backslashes, run mmpro/repair-code-blocks with the {$from} file first. Otherwise the code was changed on this site: ask the user, and use the MMPro Updater." );
+		}
+
+		$elements[ $root ]['label'] = preg_replace( '/v\d+(?:\.\d+)+/', 'v' . $to, $label, 1 );
+
+		$result = [
+			'postId'         => $post_id,
+			'title'          => get_the_title( $post_id ),
+			'from'           => $from,
+			'to'             => $to,
+			'label'          => $elements[ $root ]['label'],
+			'codeBlocks'     => $blocks,
+			'newInFile'      => self::new_options( $elements, $idx, $map, $source, $source_map ),
+			'warnings'       => $warnings,
+			'previousDigest' => self::digest( $before ),
+		];
+		if ( ! empty( $input['dryRun'] ) ) {
+			$result['digest'] = $result['previousDigest'];
+		}
+		$saved = self::finish( $post_id, $elements, $input, $result );
+		if ( ! empty( $input['dryRun'] ) || ! empty( $saved['persisted'] ) ) {
+			return $saved;
+		}
+
+		// Half an update is worse than none: put the old header back.
+		update_post_meta( $post_id, BRICKS_DB_PAGE_HEADER, wp_slash( $before ) );
+		wp_cache_delete( $post_id, 'post_meta' );
+		$now = get_post_meta( $post_id, BRICKS_DB_PAGE_HEADER, true );
+		$now = is_array( $now ) ? array_values( $now ) : [];
+		self::touch( $post_id );
+		self::snapshot( $post_id, $now );
+		if ( self::digest( $now ) === self::digest( $before ) ) {
+			return self::error( 'not_saved', 'Bricks changed the header while saving it, so the update was undone. The header is as it was.' );
+		}
+		return self::error( 'not_restored', "Bricks changed the header while saving it, and it could not be put back. Restore revision {$saved['revisionId']} in the builder's Revisions panel." );
+	}
+
+	/**
 	 * What Bricks does when the Template Type box changes (Admin::meta_box_save_post): the new type,
 	 * then the elements moved to that type's meta key, slashed so code-block backslashes survive.
 	 * Template settings and conditions stay as they are. If the copy does not match, nothing changes.
@@ -1808,6 +2032,7 @@ final class MMPro_AI_Abilities {
 
 		$stored                      = get_post_meta( $post_id, BRICKS_DB_PAGE_HEADER, true );
 		$stored                      = is_array( $stored ) ? array_values( $stored ) : [];
+		self::touch( $post_id );
 		$result['dryRun']            = false;
 		$result['revisionId']        = $undo_id;
 		$result['currentRevisionId'] = self::snapshot( $post_id, $stored );
@@ -1837,6 +2062,24 @@ final class MMPro_AI_Abilities {
 		}
 		update_metadata( 'post', $revision_id, BRICKS_DB_PAGE_HEADER, wp_slash( $elements ) );
 		return $revision_id;
+	}
+
+	/**
+	 * Sets the template's modified date to now. WordPress dates a revision by it, so without this a
+	 * revision shows the date of the save before. Written directly: wp_update_post() would run the
+	 * save hooks and add a revision of its own.
+	 */
+	private static function touch( $post_id ) {
+		global $wpdb;
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->posts,
+			[
+				'post_modified'     => current_time( 'mysql' ),
+				'post_modified_gmt' => current_time( 'mysql', true ),
+			],
+			[ 'ID' => $post_id ]
+		);
+		clean_post_cache( $post_id );
 	}
 
 	/** The newest revision's ID and header (null when it holds none). */
@@ -1910,6 +2153,56 @@ final class MMPro_AI_Abilities {
 			}
 		}
 		return null;
+	}
+
+	private static function label_version( $label ) {
+		return preg_match( '/v(\d+(?:\.\d+)+)/', (string) $label, $m ) ? $m[1] : null;
+	}
+
+	private static function label_variant( $label ) {
+		return false !== stripos( (string) $label, 'lite' ) ? 'lite' : 'full';
+	}
+
+	/** MegaMenuCONFIG.minWidth, or 0 when it isn't a plain number. */
+	private static function min_width( array $elements, array $idx, array $map ) {
+		if ( ! $map['options'] ) {
+			return 0;
+		}
+		$values = self::js_object_values( (string) ( $elements[ $idx[ $map['options'] ] ]['settings']['javascriptCode'] ?? '' ), 'MegaMenuCONFIG' );
+		return is_wp_error( $values ) ? 0 : (int) ( $values['minWidth'] ?? 0 );
+	}
+
+	/** Variables, JS options and attributes the file has and this header doesn't. */
+	private static function new_options( array $elements, array $idx, array $map, array $source, array $source_map ) {
+		$source_idx = self::index( $source );
+		$out        = [];
+		if ( $map['options'] && $source_map['options'] ) {
+			$have = $elements[ $idx[ $map['options'] ] ]['settings'] ?? [];
+			$new  = $source[ $source_idx[ $source_map['options'] ] ]['settings'] ?? [];
+			foreach ( self::CSS_RULES as $rule ) {
+				$a = self::css_rule_values( (string) ( $have['cssCode'] ?? '' ), $rule );
+				$b = self::css_rule_values( (string) ( $new['cssCode'] ?? '' ), $rule );
+				if ( ! is_wp_error( $a ) && ! is_wp_error( $b ) ) {
+					$out[ $rule ] = array_diff_key( $b, $a );
+				}
+			}
+			foreach ( self::JS_OBJECTS as $object ) {
+				$a = self::js_object_values( (string) ( $have['javascriptCode'] ?? '' ), $object );
+				$b = self::js_object_values( (string) ( $new['javascriptCode'] ?? '' ), $object );
+				if ( ! is_wp_error( $a ) && ! is_wp_error( $b ) ) {
+					$out[ $object ] = array_diff_key( $b, $a );
+				}
+			}
+		}
+		foreach ( [ 'headerPro', 'nav' ] as $part ) {
+			if ( $map[ $part ] && $source_map[ $part ] ) {
+				$out[ $part . 'Attributes' ] = array_diff_key(
+					(array) self::attribute_map( $source[ $source_idx[ $source_map[ $part ] ] ] ),
+					(array) self::attribute_map( $elements[ $idx[ $map[ $part ] ] ] )
+				);
+			}
+		}
+		return array_filter( $out );
 	}
 
 	private static function has_hidden_class( array $element, $class ) {
