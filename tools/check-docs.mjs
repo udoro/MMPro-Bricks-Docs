@@ -13,10 +13,12 @@
 //   5. No em dashes, per the docs house style.
 //   6. Every relative link and #anchor resolves.
 //   7. Every attribute, data-* and CSS variable the skills files cite exists.
+//   8. The newest Full and Lite templates are in the plugin's release-checksums.json.
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const SRC = process.argv[2];
 if (!SRC) {
@@ -194,11 +196,19 @@ const cited = new Set([...skillText.matchAll(/`((?:data-|--)[a-z0-9-]+|builder-p
 // Written as a family in prose ("the --overlay-header-* vars"), not as one name.
 const FAMILY = /^--(overlay-header|overlay-sidebar|menu-cta)-$/;
 // Command-line flags in the verification steps, not CSS variables.
-const CLI_FLAGS = new Set(['--headless']);
+const CLI_FLAGS = new Set(['--headless', '--dry-run', '--digest']);
 const unknown = [...cited].filter((n) => !known.has(n) && !FAMILY.test(n) && !CLI_FLAGS.has(n));
 if (!Object.keys(skills).length) fail('no skills files found');
 else if (unknown.length) fail(`skills cite name(s) not in the templates: ${unknown.join(', ')}`);
 else pass(`all ${cited.size} names cited in the skills exist in the templates`);
+
+// 8. release checksums, so MMPro AI Abilities can update headers from the newest version
+try {
+  execFileSync(process.execPath, [join(DOCS, 'tools/release-checksums.mjs'), SRC, '--check'], { stdio: 'pipe' });
+  pass('every release is in release-checksums.json');
+} catch (e) {
+  fail(String(e.stderr || e.message).replace(/^\s*FAIL\s*/gm, '').trim());
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

@@ -1,0 +1,126 @@
+{
+  "full": {
+    "1.4.6": {
+      "mediaQuery": [
+        "a6d79edbe46b462ad9ce5cf21270cdb0",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "7a76f8715f335800d9dabc67d8b007ea",
+        "a1ab1f7944d53c37f29f6ad823ad6105"
+      ],
+      "sidebarCodes": [
+        "0f94f78d7fae8d3fe3b7cfd9a1b5792a",
+        "d0c6ca63338c4880a206bd78674d6073"
+      ]
+    },
+    "1.4.7": {
+      "mediaQuery": [
+        "ca53a588885453af98d175dab630486a",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "7c00e67b38c333b81a797a6c186c77bf",
+        "7112154f74b6bebb14ae1248b54fb3e1"
+      ],
+      "sidebarCodes": [
+        "0f94f78d7fae8d3fe3b7cfd9a1b5792a",
+        "d0c6ca63338c4880a206bd78674d6073"
+      ]
+    },
+    "1.4.8": {
+      "mediaQuery": [
+        "ca53a588885453af98d175dab630486a",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "7c00e67b38c333b81a797a6c186c77bf",
+        "3d2ff7ba810c5f192c6c093b121a4f53"
+      ],
+      "sidebarCodes": [
+        "0f94f78d7fae8d3fe3b7cfd9a1b5792a",
+        "d0c6ca63338c4880a206bd78674d6073"
+      ]
+    },
+    "1.4.9": {
+      "mediaQuery": [
+        "2388da4fb33406367068a5ecd323f28e",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "772387a984f1c19ec2e55feaac49bf3a",
+        "9328a473e1333dd185303ba0ad2419dc"
+      ],
+      "sidebarCodes": [
+        "0f94f78d7fae8d3fe3b7cfd9a1b5792a",
+        "d0c6ca63338c4880a206bd78674d6073"
+      ]
+    },
+    "1.4.10": {
+      "mediaQuery": [
+        "d3d9b021dcca82045520e2b3bb2a0a2c",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "24eb4824c510f45618e680e461c972be",
+        "d6028d5545b9b0b0a1f84ea2bcc3d22e"
+      ],
+      "sidebarCodes": [
+        "0f94f78d7fae8d3fe3b7cfd9a1b5792a",
+        "d0c6ca63338c4880a206bd78674d6073"
+      ]
+    }
+  },
+  "lite": {
+    "1.4.6": {
+      "mediaQuery": [
+        "7cea085f1dfb0c42374557a201d96a26",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "4343b5bc10b6bb328232dd5b8afc7f00",
+        "8e4ed6c90a74e1a2947e51bc81bfde65"
+      ]
+    },
+    "1.4.7": {
+      "mediaQuery": [
+        "7a4902af136b6210742ecfb9f3436e04",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "554903a79e8bf3e4969ec911918cdacf",
+        "9031ff556d0c6d0d9df74580eaa69fab"
+      ]
+    },
+    "1.4.8": {
+      "mediaQuery": [
+        "7a4902af136b6210742ecfb9f3436e04",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "554903a79e8bf3e4969ec911918cdacf",
+        "9d2e3e1d2c981eb3528ae4c9a8fde2ff"
+      ]
+    },
+    "1.4.9": {
+      "mediaQuery": [
+        "3401105effcb359e15aa03997334991e",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "554903a79e8bf3e4969ec911918cdacf",
+        "9af7a827094025edede639b8ae8d0881"
+      ]
+    },
+    "1.4.10": {
+      "mediaQuery": [
+        "3f4d49d9f8e26409c248e63310f3247e",
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "megaMenuCodes": [
+        "60778f2bd25c8ff5edc962913ff43b54",
+        "043061c19764630b80d32cf4dfeb23fe"
+      ]
+    }
+  }
+}
