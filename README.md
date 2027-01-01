@@ -4,6 +4,10 @@ icon: pen-to-square
 
 # Documentation
 
+{% hint style="info" %}
+**These docs are for version 1.x, the header template.** Do you use the plugin? Read the [docs for Mega Menu Pro 2.0](https://design-with-cracka.gitbook.io/mega-menu-pro-bricks/).
+{% endhint %}
+
 **Mega Menu Pro + Header Builder for Bricks** is a header and navigation template for Bricks Builder. It gives you a responsive menu, mega menus, an overlay header, offcanvas and sidebar navigation, a centered logo, and a mobile menu with slide or expand submenus.
 
 This documentation covers version **1.4.10**.
